@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: karzar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-karzar_db}
+      POSTGRES_USER: ${DB_USER:-karzar_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-karzar_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-karzar_user} -d ${DB_NAME:-karzar_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - karzar-net
+
+  backend:
+    build: .
+    container_name: karzar-backend
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=test
+      - DEBUG=True
+      - DJANGO_ALLOWED_HOSTS=127.0.0.1
+      - DB_HOST=db
+      - DB_NAME=${DB_NAME:-karzar_db}
+      - DB_USER=${DB_USER:-karzar_user}
+      - DB_PASSWORD=${DB_PASSWORD:-karzar_pass}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - karzar-net
+  
+  smtp4dev:
+    image: rnwood/smtp4dev:v3
+    restart: on-failure
+    ports:
+      - '5000:80'
+      - '25:25'
+      - '143:143'
+      - '110:110'
+    volumes:
+      - smtp4dev-data:/smtp4dev
+    environment:
+      - ServerOptions__Urls=http://*:80
+      - ServerOptions__HostName=smtp4dev
+    networks:
+      - karzar-net
+
+volumes:
+  postgres_data:
+  smtp4dev-data:
+
+networks:
+  karzar-net:
+    driver: bridge
