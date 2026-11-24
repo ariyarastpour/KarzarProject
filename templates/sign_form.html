@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+
 {% block content %}
 <div class="max-w-2xl mx-auto px-4 py-12">
     <div class="bg-white rounded-2xl shadow-lg p-8">
@@ -6,6 +7,12 @@
 
         <form method="post" id="signature-form" class="space-y-6">
             {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="bg-red-100 text-red-800 p-3 rounded-lg text-sm">
+                    {{ form.non_field_errors.0 }}
+                </div>
+            {% endif %}
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">امضای خود را در کادر زیر رسم کنید</label>
@@ -39,7 +46,7 @@
     const ctx = canvas.getContext('2d');
     const clearBtn = document.getElementById('clear-btn');
     const form = document.getElementById('signature-form');
-    const signatureDataInput = document.getElementById('signature-data');
+    const signatureDataInput = document.getElementById('id_signature_data');
 
     function resizeCanvas() {
         const ratio = Math.max(window.devicePixelRatio || 1, 1);
