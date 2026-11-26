@@ -4,16 +4,7 @@ from .models import Employee, Signature, CampaignSettings
 from import_export import resources
 from import_export.admin import ImportExportModelAdmin
 
-# ==========================================
-# تنظیمات عنوان پنل ادمین (برای زیبایی بیشتر)
-# ==========================================
-admin.site.site_header = "سامانه مدیریت کارزار فولاد"
-admin.site.site_title = "پنل مدیریت فولاد"
-admin.site.index_title = "به پنل مدیریت خوش آمدید"
 
-# ==========================================
-# ۱. بخش کارکنان
-# ==========================================
 class EmployeeResource(resources.ModelResource):
     class Meta:
         model = Employee
@@ -28,13 +19,9 @@ class EmployeeAdmin(ImportExportModelAdmin):
     search_fields = ('personnel_id', 'full_name', 'phone_number')
     list_filter = ('department', 'is_active')
     list_per_page = 20
-    verbose_name = "کارمند"
-    verbose_name_plural = "لیست کارکنان"
 
 
-# ==========================================
-# ۲. بخش امضاها
-# ==========================================
+
 @admin.register(Signature)
 class SignatureAdmin(admin.ModelAdmin):
     list_display = ('get_personnel_id', 'get_full_name', 'get_department', 'get_signature_preview', 'created_at')
@@ -47,24 +34,17 @@ class SignatureAdmin(admin.ModelAdmin):
         if obj.signature_image:
             return format_html('<img src="{}" style="height: 40px; border-radius: 4px; border: 1px solid #ccc;" />', obj.signature_image)
         return "بدون تصویر"
-    get_signature_preview.short_description = "تصویر امضا"
 
     def get_personnel_id(self, obj):
         return obj.employee.personnel_id
-    get_personnel_id.short_description = "شماره پرسنلی"
 
     def get_full_name(self, obj):
         return obj.employee.full_name
-    get_full_name.short_description = "نام و نام خانوادگی"
 
     def get_department(self, obj):
         return obj.employee.department
-    get_department.short_description = "دپارتمان"
 
 
-# ==========================================
-# ۳. بخش تنظیمات کارزار
-# ==========================================
 @admin.register(CampaignSettings)
 class CampaignSettingsAdmin(admin.ModelAdmin):
     list_display = ('title', 'threshold', 'is_sent', 'sent_at')
